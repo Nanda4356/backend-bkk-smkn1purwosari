@@ -11,13 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('jadwal_rekruts', function (Blueprint $table) {
+        Schema::create('alumni_riwayat', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lowongan_id')->constrained('lowongans')->onDelete('cascade');
-            $table->string('nama_tahapan', 100);
-            $table->date('tgl_pelaksanaan');
-            $table->string('lokasi', 255);
-            $table->string('email_perusahaan', 100);
+            $table->foreignId('alumni_id')->constrained('alumnis')->cascadeOnDelete();
+            $table->string('aksi');
+            $table->string('oleh');
+            $table->text('alasan')->nullable();
             $table->timestamps();
         });
     }
@@ -27,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('jadwal_rekruts');
+        Schema::dropIfExists('alumni-riwayats');
     }
 };

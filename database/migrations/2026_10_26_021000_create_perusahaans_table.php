@@ -13,11 +13,14 @@ return new class extends Migration
     {
         Schema::create('perusahaans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('nama_perusahaan', 100);
-            $table->string('alamat', 255);
-            $table->string('email', 100)->unique();
-            $table->string('no_telp', 14)->unique();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('nama', 50);
+            $table->string('bidang_usaha', 100)->nullable();
+            $table->string('telp');
+            $table->string('alamat', 100)->nullable();
+            $table->text('deskripsi')->nullable();
+            $table->string('logo_path')->nullable();
+            $table->enum('status', ['menunggu', 'disetujui', 'ditolak'])->default('menunggu');
             $table->timestamps();
         });
     }

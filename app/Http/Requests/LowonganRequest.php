@@ -22,12 +22,20 @@ class LowonganRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isUpdate = $this->isMethod('put') || $this->isMethod('patch');
+        
         return [
-            'perusahaan_id' => ['required', 'exists:perusahaans,id'],
-            'judul_lowongan' => 'required|string|max:100',
-            'deskripsi' => 'required|string|max:255',
-            'tgl_tutup' => 'required|date',
-            'status' => 'required|boolean',
+            'perusahaan_id' => ['nullable', 'exists:perusahaans,id'],
+            'judul' => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:100'],
+            'deskripsi' => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:255'],
+            'persyaratan' => ['nullable', 'string'],
+            'lokasi' => ['nullable', 'string'],
+            'tipe' => ['nullable', 'in:penuh_waktu,magang,kontrak,paruh_waktu'],
+            'gaji_min' => ['nullable', 'integer', 'min:0'],
+            'gaji_maks' => ['nullable', 'integer', 'min:0', 'gte:gaji_min'],
+            'kuota' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'batas_lamaran' => [$isUpdate ? 'sometimes' : 'required', 'date'],
+            'status' => ['nullable', 'in:draft,dibuka,ditutup'],
         ];
     }
 }

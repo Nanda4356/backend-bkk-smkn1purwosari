@@ -24,7 +24,7 @@ class AlumniRequest extends FormRequest
     {
         return [
             'user_id' => 'required|exists:users,id',
-            'nisn' => 'required|string|max:10|unique:alumnis,nisn',
+            'nisn' => 'required|int|max:10|unique:alumnis,nisn',
             'nama_lengkap' => 'required|string|max:100',
             'jurusan' => 'required|string|max:42',
             'tahun_lulus' => 'required|date',

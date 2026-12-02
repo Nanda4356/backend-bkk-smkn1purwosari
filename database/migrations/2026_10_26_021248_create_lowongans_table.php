@@ -13,11 +13,17 @@ return new class extends Migration
     {
         Schema::create('lowongans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('perusahaan_id')->constrained('perusahaans')->onDelete('cascade');
-            $table->string('judul_lowongan', 100);
-            $table->string('deskripsi', 255);
-            $table->date('tgl_tutup');
-            $table->boolean('status')->default(true);
+            $table->foreignId('perusahaan_id')->nullable->constrained('perusahaans')->cascadeOnDelete();
+            $table->string('judul');
+            $table->text('deskripsi');
+            $table->text('persyaratan')->nullable();
+            $table->string('lokasi')->nullable();
+            $table->enum('tipe', ['penuh_waktu', 'paruh_waktu', 'magang', 'kontrak'])->default('penuh_waktu');
+            $table->unsignedInteger('gaji_min')->nullable();
+            $table->unsignedInteger('gaji_maks')->nullable();
+            $table->unsignedSmallInteger('kuota')->nullable();
+            $table->date('batas_lamaran');
+            $table->enum('status', ['draft', 'dibuka', 'ditutup'])->default('draft');
             $table->timestamps();
         });
     }

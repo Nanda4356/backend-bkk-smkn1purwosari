@@ -15,7 +15,7 @@ class LamaranCollection extends ResourceCollection
     public function toArray(Request $request): array
     {
         return [
-            'data' => $this->collection,
+            'data' => LamaranResource::collection($this->collection),
             'status' => 'success',
             'message' => 'Data lamaran berhasil diambil',
             'meta' => [

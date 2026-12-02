@@ -22,12 +22,14 @@ class LamaranRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isUpdate = $this->isMethod('put') || $this->isMethod('patch');
         return [
-            'alumni_id' => ['required', 'exists:alumnis,id'],
-            'lowongan_id' => ['required', 'exists:lowongans,id'],
-            'tanggal_melamar' => 'required|date',
-            'berkas_lamaran' => 'required|string|max:2048',
-            'status' => ['required', 'in:diproses,diterima,ditolak'],   
+            'lowongan_id' => ($isUpdate ? 'sometimes|' : 'required|') . 'integer|exists:lowongans,id',
+            'alumni_id' => ($isUpdate ? 'sometimes|' : 'required|') . 'integer|exists:alumnis,id',
+            'surat_lamaran' => 'nullable|string',
+            'cv_path' => 'nullable|string|max:2048',
+            'status' => 'nullable|in:dikirim,diproses,wawancara,diterima,ditolak',
+            'catatan_perusahaan' => 'nullable|string',
         ];
     }
 }

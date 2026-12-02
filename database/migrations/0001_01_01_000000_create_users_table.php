@@ -16,8 +16,9 @@ return new class extends Migration
             $table->string('name', 50);
             $table->string('email', 100)->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password', 6);
+            $table->string('password');
             $table->enum('role', ['alumni', 'admin', 'perusahaan'])->default('admin');
+            $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             $table->rememberToken();
             $table->timestamps();
         });

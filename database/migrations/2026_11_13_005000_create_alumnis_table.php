@@ -13,15 +13,26 @@ return new class extends Migration
     {
         Schema::create('alumnis', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->integer('nisn')->unique();
-            $table->string('nama_lengkap', 100);
-            $table->string('jurusan', 42);
-            $table->date('tahun_lulus');
-            $table->integer('no_telp')->unique();
-            $table->string('alamat', 255);
-            $table->string('cv_file', 2048);
+            $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
+            $table->string('nama');
+            $table->string('nisn', 10)->unique();
+            $table->string('jurusan', 10);
+            $table->unsignedSmallInteger('tahun');
+            $table->string('telp')->nullable();
+            $table->text('alamat')->nullable();
+            $table->enum('status_verifikasi', ['menunggu', 'terverifikasi', 'perlu_perbaikan'])->default('menunggu');
+            $table->enum('sumber_data', ['admin', 'alumni'])->default('admin');
+            $table->string('diverifikasi_oleh')->nullable();
+            $table->timestamp('diverifikasi_pada')->nullable();
+            $table->text('catatan_perbaikan')->nullable();
+            $table->string('diminta_oleh')->nullable();
+            $table->timestamp('diminta_pada')->nullable();
+            $table->string('cv_path')->nullable();
+            $table->json('perubahan')->nullable();
             $table->timestamps();
+
+            $table->foreign('jurusan')->references('kode')->on('jurusans')
+                ->cascadeOnUpdate()->restrictOnDelete();
         });
     }
 

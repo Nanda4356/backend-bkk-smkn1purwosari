@@ -69,4 +69,18 @@ class LowonganController extends Controller
             'message' => 'Lowongan berhasil dihapus',
         ], Response::HTTP_OK);
     }
+
+    public function setujui(Lowongan $lowongan)
+    {
+        $lowongan->update(['status' => 'disetujui']);
+
+        return new LowonganResource($lowongan->load('user'));
+    }
+
+    public function tolak(Lowongan $lowongan)
+    {
+        $lowongan->update(['status' => 'ditolak']);
+
+        return new LowonganResource($lowongan->load('user'));
+    }
 }

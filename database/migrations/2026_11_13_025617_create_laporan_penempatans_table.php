@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('laporan_penempatans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lamaran_id')->constrained('lamarans')->onDelete('cascade');
-            $table->date('tgl_mulai_kerja');
-            $table->enum('status', ['aktif', 'resign', 'selesai_kontrak'])->default('aktif');
+            $table->foreignId('alumni_id')->constrained('alumnis')->restrictOnDelete();
+            $table->foreignId('perusahaan_id')->constrained('perusahaans')->restrictOnDelete();
+            $table->foreignId('lamaran_id')->nullable()->constrained('lamarans')->nullOnDelete();
+            $table->string('jabatan');
+            $table->date('tanggal_mulai');
+            $table->enum('status', ['bekerja', 'selesai', 'keluar'])->default('bekerja');
             $table->timestamps();
         });
     }
