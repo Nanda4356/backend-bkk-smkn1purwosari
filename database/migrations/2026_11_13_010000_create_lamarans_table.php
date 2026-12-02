@@ -13,12 +13,15 @@ return new class extends Migration
     {
         Schema::create('lamarans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('alumni_id')->constrained('alumnis')->onDelete('cascade');
-            $table->foreignId('lowongan_id')->constrained('lowongans')->onDelete('cascade');
-            $table->string('berkas_lamaran');
-            $table->date('tanggal_melamar');
-            $table->enum('status', ['diproses', 'diterima', 'ditolak'])->default('diproses');
+            $table->foreignId('lowongan_id')->constrained('lowongans')->cascadeOnDelete();
+            $table->foreignId('alumni_id')->constrained('alumnis')->cascadeOnDelete();
+            $table->text('surat_lamaran')->nullable();
+            $table->string('cv_path')->nullable();
+            $table->enum('status', ['dikirim', 'diproses', 'wawancara', 'diterima', 'ditolak'])->default('dikirim');
+            $table->text('catatan_perusahaan')->nullable();
             $table->timestamps();
+
+            $table->unique(['lowongan_id', 'alumni_id']);
         });
     }
 
