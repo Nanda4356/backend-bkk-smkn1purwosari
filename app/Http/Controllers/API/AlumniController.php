@@ -147,6 +147,84 @@ class AlumniController extends Controller
         return response()->noContent();
     }
 
+    public function profilSaya(Request $request)
+    {
+        $user = $request->user();
+        $alumni = $this->cariAlumniUser($user);
+
+        if (! $alumni) {
+            return response()->json([
+                'data' => null,
+                'akun' => [
+                    'nama' => $user?->name ?? '',
+                    'nisn' => $user?->nisn ?? '',
+                    'email' => $user?->email ?? '',
+                ],
+            ]);
+        }
+
+        return new AlumniResource($alumni->load('riwayat'));
+    }
+
+    public function simpanProfilSaya(Request $request)
+    {
+        $user = $request->user();
+        $alumni = $this->cariAlumniUser($user);
+
+        $data = $request->validate($this->aturanValidasi($alumni));
+        $namaUser = $user?->name ?? $data['nama'];
+
+        $sedangBaru = ! $alumni;
+
+        if ($sedangBaru) {
+            $alumni = new Alumni(collect($data)->except(['cv', 'hapus_cv'])->all());
+            $alumni->sumber_data = 'alumni';
+            if ($user?->id) {
+                $alumni->user_id = $user->id;
+            }
+        } else {
+            $alumni->fill(collect($data)->except(['cv', 'hapus_cv'])->all());
+        }
+
+        $alumni->status_verifikasi = 'menunggu';
+        $alumni->diverifikasi_oleh = null;
+        $alumni->diverifikasi_pada = null;
+        $alumni->catatan_perbaikan = null;
+        $alumni->diminta_oleh = null;
+        $alumni->diminta_pada = null;
+
+        $this->simpanCv($alumni, $request);
+
+        $perubahanField = $sedangBaru ? [] : array_keys($alumni->getDirty());
+        $alumni->perubahan = $perubahanField;
+
+        $alumni->save();
+
+        $alumni->riwayat()->create([
+            'aksi' => $sedangBaru
+                ? 'Profil dilengkapi oleh alumni'
+                : 'Profil diperbarui dan dikirim ulang oleh alumni',
+            'oleh' => $namaUser,
+        ]);
+
+        return new AlumniResource($alumni->load(['riwayat', 'user']));
+    }
+
+    private function cariAlumniUser($user): ?Alumni
+    {
+        if (! $user) {
+            return null;
+        }
+
+        return Alumni::query()
+            ->when(
+                \Illuminate\Support\Facades\Schema::hasColumn('alumnis', 'user_id'),
+                fn($q) => $q->where('user_id', $user->id),
+                fn($q) => $q->when(! empty($user->nisn), fn($sub) => $sub->where('nisn', $user->nisn))
+            )
+            ->first();
+    }
+
     private function aturanValidasi(?Alumni $alumni = null): array
     {
         $idAbaikan = $alumni?->id ?? 'NULL';

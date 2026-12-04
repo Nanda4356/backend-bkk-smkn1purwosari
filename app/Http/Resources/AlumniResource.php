@@ -18,6 +18,7 @@ class AlumniResource extends JsonResource
             'nisn' => $this->nisn,
             'jurusan' => $this->jurusan,
             'tahun' => $this->tahun,
+            'email' => $this->user?->email,
             'telp' => $this->telp,
             'alamat' => $this->alamat,
             'statusVerifikasi' => $this->status_verifikasi,
@@ -46,7 +47,7 @@ class AlumniResource extends JsonResource
             'cv' => $cvAda ? [
                 'nama' => basename($this->cv_path),
                 'ukuran' => $this->ukuranFile($this->cv_path),
-                'url' => Storage::disk('public')->url($this->cv_path),
+                'url' => url(Storage::url($this->cv_path)),
             ] : null,
             'diperbarui' => $this->updated_at?->toDateString(),
         ];

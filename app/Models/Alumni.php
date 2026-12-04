@@ -26,4 +26,9 @@ class Alumni extends Model
     {
         return $this->belongsTo(Jurusan::class, 'jurusan', 'kode');
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

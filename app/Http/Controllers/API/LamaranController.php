@@ -15,14 +15,15 @@ use Illuminate\Support\Facades\DB;
 class LamaranController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display all applications for admin.
      */
     public function index()
     {
         $lamarans = Lamaran::with([
             'alumni',
-            'lowongan.perusahaan'
+            'lowongan.perusahaan',
         ])->latest()->paginate(10);
+
         return response()->json(
             new LamaranCollection($lamarans),
             Response::HTTP_OK
@@ -30,11 +31,67 @@ class LamaranController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Display applications for the authenticated company.
+     */
+    public function indexPerusahaan(Request $request)
+    {
+        $perusahaan = $request->user()->perusahaan;
+
+        if (!$perusahaan) {
+            return response()->json([
+                'message' => 'Data perusahaan tidak ditemukan.',
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        $lamarans = Lamaran::with([
+            'alumni',
+            'lowongan',
+        ])
+            ->whereHas('lowongan', function ($query) use ($perusahaan) {
+                $query->where('perusahaan_id', $perusahaan->id);
+            })
+            ->latest()
+            ->paginate(10);
+
+        return response()->json(
+            new LamaranCollection($lamarans),
+            Response::HTTP_OK
+        );
+    }
+
+    /**
+     * Display applications for the authenticated alumni.
+     */
+    public function indexAlumni(Request $request)
+    {
+        $alumni = $request->user()->alumni;
+
+        if (!$alumni) {
+            return response()->json([
+                'message' => 'Data alumni tidak ditemukan.',
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        $lamarans = Lamaran::with([
+            'lowongan.perusahaan',
+        ])
+            ->where('alumni_id', $alumni->id)
+            ->latest()
+            ->paginate(10);
+
+        return response()->json(
+            new LamaranCollection($lamarans),
+            Response::HTTP_OK
+        );
+    }
+
+    /**
+     * Store a newly created application.
      */
     public function store(LamaranRequest $request)
     {
         $lamaran = Lamaran::create($request->validated());
+
         return response()->json([
             'data' => $lamaran,
             'status' => 'success',
@@ -43,19 +100,27 @@ class LamaranController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Display the specified application.
      */
-    public function show(string $id)
+    public function show(Lamaran $lamaran)
     {
-        //
+        $lamaran->load([
+            'alumni',
+            'lowongan.perusahaan',
+        ]);
+
+        return response()->json([
+            'data' => new LamaranResource($lamaran),
+        ], Response::HTTP_OK);
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified application.
      */
     public function update(LamaranRequest $request, Lamaran $lamaran)
     {
         $lamaran->update($request->validated());
+
         return response()->json([
             'status' => 'success',
             'message' => 'Lamaran berhasil diperbarui',
@@ -64,17 +129,21 @@ class LamaranController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified application.
      */
     public function destroy(Lamaran $lamaran)
     {
         $lamaran->delete();
+
         return response()->json([
             'status' => 'success',
             'message' => 'Lamaran berhasil dihapus',
         ], Response::HTTP_OK);
     }
 
+    /**
+     * Update application status.
+     */
     public function ubahStatus(Request $request, Lamaran $lamaran)
     {
         $data = $request->validate([
@@ -82,26 +151,33 @@ class LamaranController extends Controller
         ]);
 
         DB::transaction(function () use ($lamaran, $data) {
-            $lamaran->update(['status' => $data['status']]);
+            $lamaran->update([
+                'status' => $data['status'],
+            ]);
+
             $lamaran->loadMissing('lowongan');
 
             if ($data['status'] === 'diterima') {
                 LaporanPenempatan::updateOrCreate(
                     ['lamaran_id' => $lamaran->id],
                     [
-                        'alumni_id'     => $lamaran->alumni_id,
+                        'alumni_id' => $lamaran->alumni_id,
                         'perusahaan_id' => $lamaran->lowongan->perusahaan_id,
-                        'jabatan'       => $lamaran->lowongan->judul,
+                        'jabatan' => $lamaran->lowongan->judul,
                         'tanggal_mulai' => now()->toDateString(),
-                        'status'        => 'bekerja',
+                        'status' => 'bekerja',
                     ]
                 );
             } else {
-                // Status diubah dari "diterima" ke yang lain: hapus penempatannya.
-                LaporanPenempatan::where('lamaran_id', $lamaran->id)->delete();
+                LaporanPenempatan::where(
+                    'lamaran_id',
+                    $lamaran->id
+                )->delete();
             }
         });
 
-        return response()->json(['message' => 'Status lamaran diperbarui.']);
+        return response()->json([
+            'message' => 'Status lamaran diperbarui.',
+        ], Response::HTTP_OK);
     }
 }

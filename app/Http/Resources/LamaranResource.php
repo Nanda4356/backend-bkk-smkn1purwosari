@@ -21,6 +21,7 @@ class LamaranResource extends JsonResource
             'surat_lamaran' => $this->surat_lamaran,
             'cv_path' => $this->cv_path,
             'status' => $this->status,
+            'tanggal_lamaran' => $this->created_at?->toDateString(),
             'catatan_perusahaan' => $this->catatan_perusahaan,
 
             'alumni' => $this->whenLoaded('alumni', function () {
